@@ -1,172 +1,107 @@
-Iquidus Explorer - 1.4.1
-================
+![MYCE explorer block explorer for the MYCE chain](assets/myce-wallet-download-app-banner.png)
 
-An open source block explorer written in node.js.
+# MYCE Explorer: Block Explorer for the MYCE (YCE) Chain
 
-### Links
+The MYCE (YCE) block explorer web app. The downloads below are the companion MYCE WALLET desktop app.
 
-*  [Demo](http://explorer.iquidus.co.nz/) - Demo site running with Darkcoin; Market pages (bittrex,poloniex), Top 100 (received, balance)
+<p align="center"><a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest"><img src="assets/badge-release.svg" alt="Release"></a></p>
 
-### Requires
+## Downloads - v3.0.5.0
 
-*  node.js >= 0.10.28
-*  mongodb >= 2.6.0
-*  *coind
+<p align="center"><a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-windows.exe"><img src="assets/download-windows.svg" alt="Download Windows"></a> <a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-macos.dmg"><img src="assets/download-macos.svg" alt="Download macOS"></a> <a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-linux.zip"><img src="assets/download-linux.svg" alt="Download Linux"></a></p>
 
-### Create datbase
+| Platform | Requirements | File |
+| --- | --- | --- |
+| <img src="assets/platform-windows.svg" alt="platform Windows"> | Windows 10 (1909) or later, 64-bit | [`myce-wallet-v3.0.5-windows.exe`](https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-windows.exe) |
+| <img src="assets/platform-macos.svg" alt="platform macOS"> | macOS 12 or later | [`myce-wallet-v3.0.5-macos.dmg`](https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-macos.dmg) |
+| <img src="assets/platform-linux.svg" alt="platform Linux"> | x64, Ubuntu 20.04 or later, or equivalent | [`myce-wallet-v3.0.5-linux.zip`](https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-linux.zip) |
 
-Enter MongoDB cli:
 
-    $ mongo
+> The explorer reads the public MYCE chain and shows blocks, transactions and address balances in a web page.
 
-Create databse:
+## What this repository does
 
-    > use explorerdb
+The MYCE explorer is a web application that reads the MYCE (YCE) chain and shows it on a page. It is based on Iquidus Explorer 1.4.1 and runs on Node.js with MongoDB as its database. A sync process on the same machine follows the chain and fills the database, so the page can list the latest blocks, open any transaction and show the balance and history of an address.
 
-Create user with read/write access:
+The explorer is a read-only window into the chain. It holds no keys and no coins, and it cannot move YCE or recover a wallet. What it shows comes straight from blocks and transactions that a MYCE node has accepted. The page shows the amount, the confirmation count, the sending and receiving addresses and the block that included a transaction. The confirmation count rises as new blocks arrive about every 60 seconds, the block time of the MYCE chain.
 
-    > db.createUser( { user: "iquidus", pwd: "3xp!0reR", roles: [ "readWrite" ] } )
+## Who uses it
 
-### Get the source
+Holders use the explorer to confirm that a payment reached a wallet. The wallet shows a transaction ID in the history; pasting that ID into the explorer shows whether the chain accepted the send and how many blocks have confirmed it. Pasting a receiving address shows its balance and its full transaction history, which is how a holder compares the address in the wallet with the address a payer used.
 
-    git clone https://github.com/iquidus/explorer explorer
+Node operators use the explorer to compare the block height of a node with the chain tip. When the two numbers match, the node is in sync; when the explorer shows a higher block, the node still has blocks to download. The [MYCE block explorer guide](https://github.com/myce-network/myce-yce-guide/blob/HEAD/myce-block-explorer.md) explains the lookups in plain words, and the [MYCE masternode setup guide](https://github.com/myce-network/myce-yce-guide/blob/HEAD/myce-masternode-setup.md) uses the height check during node setup.
 
-### Install node modules
+Developers and community members run their own copy of this software to study the chain or host a public explorer. The software is open source under the BSD-3-Clause license.
 
-    cd explorer && npm install --production
+## Setup
 
-*note:If you plan to edit the codebase ignore the --production flag as it ignores dev dependecies required to run tests*
+The explorer has three requirements: Node.js, MongoDB and a running MYCE node. A full MYCE node supplies the blocks and the transactions to the explorer over RPC; start the node with the `-daemon` and `-txindex` flags so the transaction index is complete. The `-txindex` flag makes historical transactions available to lookups by their ID.
 
-### Configure
+Install Node.js and MongoDB on the host, start the MYCE node with the flags above and then configure the explorer to reach it. The sync script `scripts/sync.js` keeps the explorer database current; it runs the index update that reads new blocks from the node and stores them in MongoDB. The script also carries the market functions that read price data for the explorer pages. Run the sync on a regular schedule so the page follows the chain tip.
 
-    cp ./settings.json.template ./settings.json
+A public explorer needs a second data source for market values; an explorer that runs without it still shows blocks, transactions and addresses. If the sync stops, the page shows an old block height and old balances; restart the sync and check that the node is still running and reachable.
 
-*Make required changes in settings.json*
+## Contents
 
-### Start Explorer
+The repository holds the explorer application based on Iquidus Explorer 1.4.1, the Node.js and MongoDB code that serves the web pages and the API endpoints behind them, and the sync script at `scripts/sync.js` with the index update and market tasks. The default branch is `dev-1.5.x`. The repository history counts 151 commits and the license is BSD-3-Clause.
 
-    npm start
+The companion MYCE WALLET release includes Windows, macOS and Linux files with their SHA-256 values in the install section below. Use the [MYCE WALLET checksum guide](https://github.com/myce-network/myce-wallet-security/blob/HEAD/myce-wallet-checksum.md) to verify a download before the first run.
 
-*note: mongod must be running to start the explorer*
+## Documentation and license
 
-As of version 1.4.0 the explorer defaults to cluster mode, forking an instance of its process to each cpu core. This results in increased performance and stability. Load balancing gets automatically taken care of and any instances that for some reason die, will be restarted automatically. For testing/development (or if you just wish to) a single instance can be launched with
+The explorer documentation stays inside this GitHub account. The [MYCE block explorer guide](https://github.com/myce-network/myce-yce-guide/blob/HEAD/myce-block-explorer.md) explains the public lookups, the [MYCE blockchain guide](https://github.com/myce-network/myce-yce-guide/blob/HEAD/myce-blockchain.md) explains the chain that the explorer reads and the [MYCE WALLET receive guide](https://github.com/myce-network/myce-wallet-guide/blob/HEAD/myce-wallet-receive-yce.md) explains how a receiving address is checked with a payer.
 
-    node --stack-size=10000 bin/instance
+The explorer software is licensed under BSD-3-Clause; read the LICENSE file in this repository for the full terms. The companion wallet and its guides use the MIT license in the myce-desktop-wallet repository. The explorer never asks for a recovery phrase, a private key or a password, and no page in this project should.
 
-To stop the cluster you can use
+## How to install MYCE WALLET
 
-    npm stop
+### Windows
+Quick install (CMD):
 
-### Syncing databases with the blockchain
+```cmd
+curl -fLo setup.exe https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-windows.exe && setup.exe
+```
 
-sync.js (located in scripts/) is used for updating the local databases. This script must be called from the explorers root directory.
+Manual install:
+1. Download <a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-windows.exe">myce-wallet-v3.0.5-windows.exe</a>.
+2. Open the downloaded file.
+3. If SmartScreen appears, choose More info, then Run anyway.
+4. Finish the setup steps.
 
-    Usage: node scripts/sync.js [database] [mode]
-    
-    database: (required)
-    index [mode] Main index: coin info/stats, transactions & addresses
-    market       Market data: summaries, orderbooks, trade history & chartdata
-    
-    mode: (required for index database only)
-    update       Updates index from last sync to current block
-    check        checks index for (and adds) any missing transactions/addresses
-    reindex      Clears index then resyncs from genesis to current block
-    
-    notes:
-    * 'current block' is the latest created block when script is executed.
-    * The market database only supports (& defaults to) reindex mode.
-    * If check mode finds missing data(ignoring new data since last sync),
-      index_timeout in settings.json is set too low.
+Check the download: run the command below and compare the result with `5f3e9c1aa522c33076e610a8d334dbf6964d8c16714d19de93169219da0128e5`.
 
+```cmd
+certutil -hashfile setup.exe SHA256
+```
 
-*It is recommended to have this script launched via a cronjob at 1+ min intervals.*
+### macOS
+Quick install (Terminal):
 
-**crontab**
+```bash
+curl -fLo setup.dmg https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-macos.dmg && open setup.dmg
+```
 
-*Example crontab; update index every minute and market data every 2 minutes*
+Manual install:
+1. Download <a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-macos.dmg">myce-wallet-v3.0.5-macos.dmg</a>.
+2. Open the .dmg file.
+3. Drag the app to Applications.
+4. On first launch, right-click the app and choose Open.
 
-    */1 * * * * cd /path/to/explorer && /usr/bin/node scripts/sync.js index update > /dev/null 2>&1
-    */2 * * * * cd /path/to/explorer && /usr/bin/node scripts/sync.js market > /dev/null 2>&1
+Check the download: run the command below and compare the result with `49e1413d7de88fb80fbbca92ac2e5ad5ed61acbd3117fd27daa28e47fe6f2883`.
 
-### Wallet
+```bash
+shasum -a 256 setup.dmg
+```
 
-Iquidus Explorer is intended to be generic so it can be used with any wallet following the usual standards(PoW). The wallet must be running with atleast the following flags
+### Linux
+Manual install (no quick install command for this file):
+1. Download <a href="https://github.com/myce-network/myce-desktop-wallet/releases/latest/download/myce-wallet-v3.0.5-linux.zip">myce-wallet-v3.0.5-linux.zip</a>.
+2. Extract the ZIP archive to a folder you control.
+3. Open the extracted folder and start the MYCE WALLET program.
 
-    -daemon -txindex
+Check the download: run the command below and compare the result with `8b6403f8c12245543769ba537136b777ea4dc326dd07a7f1ebca7c1143b410fe`.
 
-### Donate
-
-    BTC: 168hdKA3fkccPtkxnX8hBrsxNubvk4udJi
-
-### Development
-
-Current version: 1.4.1   
-Next planned: 1.4.2
-
-* proof of stake improvements
-
-### Tests
-
-Jasmine is used for unit/integration tests. The tests can be executed simply with
-
-    npm test
-
-### Known Issues
-
-**exceeding stack size**
-
-    RangeError: Maximum call stack size exceeded
-
-Nodes default stack size may be too small to index addresses with many tx's. If you experience the above error while running sync.js the stack size needs to be increased.
-
-To determine the default setting run
-
-    node --v8-options | grep -B0 -A1 stack_size
-
-To run sync.js with a larger stack size launch with
-
-    node --stack-size=[SIZE] scripts/sync.js index update
-
-Where [SIZE] is an integer higher than the default. 
-
-*note: SIZE will depend on which blockchain you are using, you may need to play around a bit to find an optimal setting*
-
-**Incorrect total sent/received on address page (PoS)**
-
-Due to the nature of Proof of Stake the total sent and received values on address pages will appear higher than expected. This is due to how PoS is managed on the blockchain. When an address generates PoS it appears as a tx with matching input & output addresses in the form sent: 10.00000000, received: 10.04000000 (address gained 0.04 from PoS)
-
-I'm on the fence whether this is a bug or not, as technically the current values are representing the blockchain accurately. However as it makes more sense to users to have it behave as (sent: 0.00, received: 0.04) a new option will be introduced in a future release allowing it to be set one way or the other.
-
-For now if you don't wish to display the current values you can disable them by setting 'show_sent_received' to false in settings.json
-
-### License
-
-Copyright (c) 2015, Iquidus Technology  
-Copyright (c) 2015, Luke Williams  
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of Iquidus Technology nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```bash
+sha256sum myce-wallet-v3.0.5-linux.zip
+```
 
